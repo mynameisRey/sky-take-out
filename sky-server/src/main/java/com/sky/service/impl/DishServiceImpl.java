@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.function.Consumer;
 
 @Service
 public class DishServiceImpl implements DishService {
@@ -42,6 +43,13 @@ public class DishServiceImpl implements DishService {
             flavors.forEach(dishFlavor -> {
                 dishFlavor.setDishId(dishId);
             });
+/*            flavors.forEach(new Consumer<DishFlavor>() {
+                @Override
+                public void accept(DishFlavor dishFlavor) {
+                    dishFlavor.setDishId(dishId);
+                }
+            });*/
+
             //向口味表插入n条数据(批量插入)
             dishFlavorMapper.insertBatch(flavors);
         }

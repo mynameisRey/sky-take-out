@@ -30,7 +30,7 @@ public class DishController {
      * @return
      */
     @PostMapping
-    @ApiOperation("菜品相关接口")
+    @ApiOperation("新增菜品")
     public Result addDish(@RequestBody DishDTO dishDTO){
         log.info("新增菜品,{}",dishDTO);
         dishService.addDishWithFlavor(dishDTO);
