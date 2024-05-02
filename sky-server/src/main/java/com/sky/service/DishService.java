@@ -46,9 +46,9 @@ public interface DishService {
 
     /**
      * 修改菜品
-     * @param dishVO
+     * @param dishDTO
      */
-    void update(DishVO dishVO);
+    void updateWithFlavor(DishDTO dishDTO);
 
     /**
      * 批量删除菜品

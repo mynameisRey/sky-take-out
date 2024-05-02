@@ -27,14 +27,21 @@ public interface DishFlavorMapper {
     List<DishFlavor> getByDishId(Long dishId);
 
     /**
-     * 修改菜品的口味数据
-     * @param flavors
-     */
-    void update(List<DishFlavor> flavors);
-
-    /**
      * 删除菜品的口味数据
      * @param flavors
      */
     void delete(List<DishFlavor> flavors);
+
+    /**
+     * 根据菜品id集合批量删除口味数据
+     * @param dishIds
+     */
+    void deleteByDishIds(List<Long> dishIds);
+
+    /**
+     * 根据菜品id删除口味数据
+     * @param dishId
+     */
+    @Delete("delete from dish_flavor where dish_id = #{dishId}")
+    void deleteByDishId(Long dishId);
 }

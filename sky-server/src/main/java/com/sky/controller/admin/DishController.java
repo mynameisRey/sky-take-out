@@ -101,16 +101,17 @@ public class DishController {
 
     /**
      * 修改菜品
-     * @param dishVO
+     * @param dishDTO
      * @return
      */
     @PutMapping
     @ApiOperation("修改菜品")
-    public Result update(@RequestBody DishVO dishVO){
-        log.info("修改菜品,{}",dishVO);
-        dishService.update(dishVO);
+    public Result update(@RequestBody DishDTO dishDTO){
+        log.info("修改菜品,{}",dishDTO);
+        dishService.updateWithFlavor(dishDTO);
         return Result.success();
     }
+
 
     /**
      * 批量删除菜品

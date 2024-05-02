@@ -12,7 +12,7 @@
 
     <!--    菜品分页查询-->
     <select id="list" resultType="com.sky.vo.DishVO">
-        select d.* , c.name as categoryName from dish d  left outer join category c on d.category_id = c.id
+        select d.* , c.name as categoryName from dish d left outer join category c on d.category_id = c.id
         <where>
             <if test="name != null and name != ''">and d.name like concat('%',#{name},'%')</if>
             <if test="categoryId != null and categoryId != ''">and d.category_id like concat('%',#{categoryId},'%')</if>
@@ -44,6 +44,14 @@
         DELETE FROM dish
         WHERE id IN
         <foreach item="id" index="index" collection="ids" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <!--    根据菜品id集合批量删除菜品-->
+    <delete id="deleteByIds">
+        delete from dish where id in
+        <foreach collection="ids" open="(" close=")" item="id" separator=",">
             #{id}
         </foreach>
     </delete>

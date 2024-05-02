@@ -69,4 +69,10 @@ public interface DishMapper {
      * @param ids
      */
     void delete(List<Long> ids);
+
+    /**
+     * 根据菜品id集合批量删除菜品
+     * @param ids
+     */
+    void deleteByIds(List<Long> ids);
 }

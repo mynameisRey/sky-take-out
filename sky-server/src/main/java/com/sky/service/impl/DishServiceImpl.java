@@ -129,32 +129,32 @@ public class DishServiceImpl implements DishService {
 
     /**
      * 修改菜品
-     * @param dishVO
+     *
+     * @param dishDTO
      */
     @Transactional
     @Override
-    public void update(DishVO dishVO) {
+    public void updateWithFlavor(DishDTO dishDTO) {
         Dish dish = new Dish();
 
-        BeanUtils.copyProperties(dishVO, dish);
+        BeanUtils.copyProperties(dishDTO, dish);
 
         dishMapper.update(dish);
-        Long dishId = dish.getId();
 
-        List<DishFlavor> flavors = dishVO.getFlavors();
+        //把原有的口味数据删除再插入
+        dishFlavorMapper.deleteByDishId(dishDTO.getId());
+        List<DishFlavor> flavors = dishDTO.getFlavors();
         if (flavors != null && flavors.size() > 0) {
             flavors.forEach(dishFlavor -> {
-                dishFlavor.setDishId(dishId);
+                dishFlavor.setDishId(dishDTO.getId());
             });
-            dishFlavorMapper.delete(flavors);
-
-            //向口味表更新n条数据(批量更新)
             dishFlavorMapper.insertBatch(flavors);
         }
     }
 
     /**
      * 批量删除菜品
+     *
      * @param ids
      */
     @Transactional
@@ -165,31 +165,34 @@ public class DishServiceImpl implements DishService {
         for (Long id : ids) {
             Dish dish = dishMapper.getById(id);
             //起售中
-            if (StatusConstant.ENABLE == dish.getStatus()){
+            if (StatusConstant.ENABLE == dish.getStatus()) {
                 throw new DeletionNotAllowedException(MessageConstant.DISH_ON_SALE);
             }
         }
 
         //判断当前菜品是否能被删除----和套餐关联的不能被删
         List<Long> setmealIds = setmealDishMapper.getSetmealIdsByDishIds(ids);
-        if (setmealIds != null && setmealIds.size()>0){
+        if (setmealIds != null && setmealIds.size() > 0) {
             //当前菜品被套餐关联，不能删除
             throw new DeletionNotAllowedException(MessageConstant.DISH_BE_RELATED_BY_SETMEAL);
         }
 
         //批量删除菜品
         dishMapper.delete(ids);
+        //dishMapper.deleteByIds(ids);
+
         //循环删除每个菜品的不同口味
-        for (Long dishId : ids) {
+        dishFlavorMapper.deleteByDishIds(ids);
+        /*for (Long dishId : ids) {
             List<DishFlavor> flavors = dishFlavorMapper.getByDishId(dishId);
-            if (flavors != null && flavors.size() > 0){
+            if (flavors != null && flavors.size() > 0) {
                 flavors.forEach(dishFlavor -> {
                     dishFlavor.setDishId(dishId);
                 });
 
                 dishFlavorMapper.delete(flavors);
             }
-        }
+        }*/
     }
 
 }
