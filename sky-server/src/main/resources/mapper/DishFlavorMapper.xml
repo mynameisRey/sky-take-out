@@ -9,4 +9,35 @@
             (#{df.dishId},#{df.name},#{df.value})
         </foreach>
     </insert>
+
+    <!--    修改菜品的口味数据-->
+    <update id="update">
+        <!--        update dish_flavor-->
+        <!--        <set>-->
+        <!--            <if test="name != null">name = #{name},</if>-->
+        <!--            <if test="value != null">value = #{value},</if>-->
+        <!--        </set>-->
+        <!--        where dish_id = #{dishId}-->
+
+        UPDATE dish_flavor
+        <set>
+            <foreach item="item" index="index" collection="list">
+                <if test="item.name != null">name = #{item.name},</if>
+                <if test="item.value != null">value = #{item.value},</if>
+            </foreach>
+        </set>
+        WHERE dish_id IN
+        <foreach item="item" index="index" collection="flavors" open="(" separator="," close=")">
+            #{item.dishId}
+        </foreach>
+    </update>
+
+    <!--    删除菜品的口味数据-->
+    <delete id="delete">
+        DELETE FROM dish_flavor
+        WHERE dish_id IN
+        <foreach item="flavor" index="index" collection="flavors" open="(" separator="," close=")">
+            #{flavor.dishId}
+        </foreach>
+    </delete>
 </mapper>
