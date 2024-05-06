@@ -16,3 +16,6 @@ sky:
     access-key-id: LTAI5tBSB62uJMx8fSq2xPfd
     access-key-secret: 17Vw5Yy1EKBaCNvOlbHc8yUNrixaiY
     bucket-name: sky-itcast-rey
+  wechat:
+    appid: wx289f3f0c9b329207
+    secret: f99221f7c2ab5fa2c21b3b54d03d4c01

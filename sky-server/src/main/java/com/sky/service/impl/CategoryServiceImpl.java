@@ -127,7 +127,6 @@ public class CategoryServiceImpl implements CategoryService {
 //        category.setUpdateUser(BaseContext.getCurrentId());
 //        category.setUpdateTime(LocalDateTime.now());
         categoryMapper.update(category);
-
     }
 
 }

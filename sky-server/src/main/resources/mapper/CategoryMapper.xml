@@ -11,7 +11,7 @@
             <if test="name != null and name != ''">and name like concat('%',#{name},'%')</if>
             <if test="type != null and type != ''">and type like concat('%',#{type},'%')</if>
         </where>
-        order by sort desc , update_time desc
+        order by sort desc , create_time desc
     </select>
 
     <!--    根据类型查询分类-->
@@ -19,7 +19,7 @@
         select * from category
         where status = 1
         <if test="type != null">and type = #{type}</if>
-        order by sort desc , update_time desc
+        order by sort desc , create_time desc
 
     </select>
 

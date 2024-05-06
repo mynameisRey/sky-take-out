@@ -24,7 +24,7 @@
                 and s.category_id = #{categoryId}
             </if>
         </where>
-        order by s.update_time desc
+        order by s.create_time desc
     </select>
 
     <!--    新增套餐-->
@@ -58,5 +58,6 @@
             #{id}
         </foreach>
     </delete>
+
 
 </mapper>

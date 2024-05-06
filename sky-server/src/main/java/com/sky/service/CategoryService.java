@@ -48,4 +48,5 @@ public interface CategoryService {
      * @param status
      */
     void status(Integer status,Long id);
+
 }

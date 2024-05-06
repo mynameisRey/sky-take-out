@@ -6,13 +6,16 @@ import com.sky.constant.MessageConstant;
 import com.sky.constant.StatusConstant;
 import com.sky.dto.SetmealDTO;
 import com.sky.dto.SetmealPageQueryDTO;
+import com.sky.entity.Dish;
 import com.sky.entity.Setmeal;
 import com.sky.entity.SetmealDish;
 import com.sky.exception.DeletionNotAllowedException;
+import com.sky.mapper.DishMapper;
 import com.sky.mapper.SetmealDishMapper;
 import com.sky.mapper.SetmealMapper;
 import com.sky.result.PageResult;
 import com.sky.service.SetmealService;
+import com.sky.vo.DishItemVO;
 import com.sky.vo.SetmealVO;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
@@ -20,6 +23,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -30,6 +34,8 @@ public class SetmealServiceImpl implements SetmealService {
     private SetmealMapper setmealMapper;
     @Autowired
     private SetmealDishMapper setmealDishMapper;
+    @Autowired
+    private DishMapper dishMapper;
 
     /**
      * 分页查询
@@ -150,5 +156,41 @@ public class SetmealServiceImpl implements SetmealService {
 
         //批量删除关联的菜品数据
         setmealDishMapper.deleteBySetmealIds(ids);
+    }
+
+    /**
+     * 根据分类id查询套餐
+     * @param setmeal
+     * @return
+     */
+    @Override
+    public List<Setmeal> list(Setmeal setmeal) {
+        List<Setmeal> setmeals = setmealMapper.getByCategory(setmeal.getCategoryId());
+        return setmeals;
+    }
+
+    /**
+     * 根据id查询菜品选项
+     * @param id
+     * @return
+     */
+    @Override
+    public List<DishItemVO> getDishItemById(Long id) {
+
+/*        List<DishItemVO> dishItemVOS = new ArrayList<>();
+        for (DishItemVO dishItemVO : dishItemVOS) {
+            //从setmeal_dish表中获取dishId name copies
+            List<SetmealDish> setmealDishes = setmealDishMapper.getBySetmealId(id);
+
+            for (SetmealDish setmealDish : setmealDishes) {
+                //获取每个菜品数据
+                Dish dish = dishMapper.getById(setmealDish.getDishId());
+
+            }
+        }*/
+        List<DishItemVO> dishItemVOS = new ArrayList<>();
+        dishItemVOS = setmealDishMapper.getDishItemBySetmealId(id);
+
+        return dishItemVOS;
     }
 }

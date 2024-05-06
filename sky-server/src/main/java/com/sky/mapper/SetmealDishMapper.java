@@ -1,6 +1,7 @@
 package com.sky.mapper;
 
 import com.sky.entity.SetmealDish;
+import com.sky.vo.DishItemVO;
 import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Mapper;
@@ -13,6 +14,7 @@ public interface SetmealDishMapper {
 
     /**
      * 根据菜品id查询套餐id
+     *
      * @param dishIds
      * @return
      */
@@ -20,12 +22,14 @@ public interface SetmealDishMapper {
 
     /**
      * 批量插入套餐中的各个菜品数据
+     *
      * @param setmealDishes
      */
     void insertBatch(List<SetmealDish> setmealDishes);
 
     /**
      * 根据套餐id获取套餐的菜品数据
+     *
      * @param setmealId
      * @return
      */
@@ -34,6 +38,7 @@ public interface SetmealDishMapper {
 
     /**
      * 删除套餐下关联的菜品数据
+     *
      * @param setmealId
      */
     @Delete("delete from setmeal_dish where setmeal_id = #{setmealId}")
@@ -41,7 +46,15 @@ public interface SetmealDishMapper {
 
     /**
      * 批量删除关联的菜品数据
+     *
      * @param setmealIds
      */
     void deleteBySetmealIds(List<Long> setmealIds);
+
+    /**
+     * 根据id查询菜品选项
+     * @param id
+     * @return
+     */
+    List<DishItemVO> getDishItemBySetmealId(Long setmealId);
 }
