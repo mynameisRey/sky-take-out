@@ -53,7 +53,7 @@ public interface SetmealDishMapper {
 
     /**
      * 根据id查询菜品选项
-     * @param id
+     * @param setmealId
      * @return
      */
     List<DishItemVO> getDishItemBySetmealId(Long setmealId);
