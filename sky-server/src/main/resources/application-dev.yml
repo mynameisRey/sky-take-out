@@ -19,7 +19,8 @@ sky:
   wechat:
     appid: wx289f3f0c9b329207
     secret: f99221f7c2ab5fa2c21b3b54d03d4c01
-#  shop:
-#    address: ¹ã¶«µÚ¶şÊ¦·¶Ñ§Ôº»¨¶¼Ğ£Çø(ÄÏÃÅ)
-#  baidu:
-#    ak:
+    notify-url: https://66229aca.r3.cpolar.top/notify/paySuccess
+  shop:
+    address: å¹¿ä¸œçœå¹¿å·å¸‚èŠ±éƒ½åŒºè¿å®¾å¤§é“è¥¿30å·
+  baidu:
+    ak: UUJQ1XOkVdHzBuV0GU5sHw8mBLZzX7RN
