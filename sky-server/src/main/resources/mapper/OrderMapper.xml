@@ -79,5 +79,49 @@
         </where>
     </select>
 
+    <select id="getTotalOrder" resultType="java.lang.Integer">
+        select count(id) from orders
+        <where>
+            <if test="begin != null">and order_time &gt; #{begin}</if>
+            <if test="end != null">and order_time &lt; #{end}</if>
+        </where>
+    </select>
+
+    <select id="getValidOrder" resultType="java.lang.Integer">
+        select count(id) from orders
+        <where>
+            <if test="begin != null">and order_time &gt; #{begin}</if>
+            <if test="end != null">and order_time &lt; #{end}</if>
+            <if test="status != null">and status = #{status}</if>
+        </where>
+    </select>
+
+    <select id="getTop10Name" resultType="java.lang.String">
+        select name from (
+        SELECT name, SUM(od.number) as total_sales
+        FROM orders left join order_detail od on orders.id = od.order_id
+        <where>
+            <if test="begin != null">and order_time &gt; #{begin}</if>
+            <if test="end != null">and order_time &lt; #{end}</if>
+        </where>
+        GROUP BY name
+        ORDER BY total_sales DESC
+        ) as sales_summary
+        LIMIT 10
+    </select>
+    <select id="getTop10Num" resultType="java.lang.String">
+        select total_sales from (
+        SELECT name, SUM(od.number) as total_sales
+        FROM orders left join order_detail od on orders.id = od.order_id
+        <where>
+            <if test="begin != null">and order_time &gt; #{begin}</if>
+            <if test="end != null">and order_time &lt; #{end}</if>
+        </where>
+        GROUP BY name
+        ORDER BY total_sales DESC
+        ) as sales_summary
+        LIMIT 10
+
+    </select>
 
 </mapper>

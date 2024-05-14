@@ -4,6 +4,8 @@ import com.sky.entity.Orders;
 import com.sky.mapper.OrderMapper;
 import com.sky.mapper.UserMapper;
 import com.sky.service.ReportService;
+import com.sky.vo.OrderReportVO;
+import com.sky.vo.SalesTop10ReportVO;
 import com.sky.vo.TurnoverReportVO;
 import com.sky.vo.UserReportVO;
 import lombok.extern.slf4j.Slf4j;
@@ -30,21 +32,14 @@ public class ReportServiceImpl implements ReportService {
 
     /**
      * 统计指定时间区间内的营业额数据
+     *
      * @param begin
      * @param end
      * @return
      */
     @Override
     public TurnoverReportVO getTurnoverStatistics(LocalDate begin, LocalDate end) {
-        //当前集合用于存放从begin到end范围内的日期
-        List<LocalDate> dateTimeList = new ArrayList<>();
-
-        //从begin开始每次加一天，直到begin和end相等
-        dateTimeList.add(begin);
-        while (!begin.equals(end)){
-            begin = begin.plusDays(1);
-            dateTimeList.add(begin);
-        }
+        List<LocalDate> dateTimeList = getDate(begin, end);
 
         //存放从begin到end的每天营业额
         List<Double> turnOverList = new ArrayList<>();
@@ -67,26 +62,19 @@ public class ReportServiceImpl implements ReportService {
 
         String dateList = StringUtils.join(dateTimeList, ",");
         String turnoverList = StringUtils.join(turnOverList, ",");
-        return new TurnoverReportVO(dateList,turnoverList);
+        return new TurnoverReportVO(dateList, turnoverList);
     }
 
     /**
      * 统计指定时间区间内的用户数据
+     *
      * @param begin
      * @param end
      * @return
      */
     @Override
     public UserReportVO getUserStatistics(LocalDate begin, LocalDate end) {
-        //当前集合用于存放从begin到end范围内的日期
-        List<LocalDate> dateList = new ArrayList<>();
-
-        //从begin开始每次加一天，直到begin和end相等
-        dateList.add(begin);
-        while (!begin.equals(end)){
-            begin = begin.plusDays(1);
-            dateList.add(begin);
-        }
+        List<LocalDate> dateList = getDate(begin, end);
 
         //存放每天的新增用户数量//select count(id) from user where create_time < ? and create_time > ?
         List<Integer> newUserList = new ArrayList<>();
@@ -111,9 +99,112 @@ public class ReportServiceImpl implements ReportService {
         }
 
         return UserReportVO.builder()
-                .dateList(StringUtils.join(dateList,","))
-                .totalUserList(StringUtils.join(totalUserList,","))
-                .newUserList(StringUtils.join(newUserList,","))
+                .dateList(StringUtils.join(dateList, ","))
+                .totalUserList(StringUtils.join(totalUserList, ","))
+                .newUserList(StringUtils.join(newUserList, ","))
                 .build();
+    }
+
+    /**
+     * 订单统计接口
+     *
+     * @param begin
+     * @param end
+     * @return
+     */
+    @Override
+    public OrderReportVO getOrdersStatistics(LocalDate begin, LocalDate end) {
+        List<LocalDate> dateList = getDate(begin, end);
+
+        List<Integer> orderCountList = new ArrayList<>();
+        List<Integer> validOrderCountList = new ArrayList<>();
+
+        //有效订单数
+        Integer validOrderCount = 0;
+        //订单总数
+        Integer totalOrderCount;
+
+        for (LocalDate date : dateList) {
+            LocalDateTime beginTime = LocalDateTime.of(date, LocalTime.MIN);
+            LocalDateTime endTime = LocalDateTime.of(date, LocalTime.MAX);
+
+            Map map = new HashMap();
+            map.put("begin", beginTime);
+            map.put("end", endTime);
+
+            //查询每天订单总数
+            Integer totalOrder = orderMapper.getTotalOrder(map);
+
+            //查询每天有效订单数
+            map.put("status", Orders.COMPLETED);
+            Integer validOrder = orderMapper.getValidOrder(map);
+            validOrderCount = validOrder + validOrderCount;
+            //订单完成率
+
+            orderCountList.add(totalOrder);
+            validOrderCountList.add(validOrder);
+
+        }
+
+        //stream流获取
+        totalOrderCount = orderCountList.stream().reduce(Integer::sum).get();
+
+        Double orderCompletionRate = 0.0;
+        if (totalOrderCount != 0){
+            orderCompletionRate = validOrderCount.doubleValue() / totalOrderCount;
+        }
+
+        return OrderReportVO.builder()
+                .dateList(StringUtils.join(dateList, ","))
+                .orderCompletionRate(orderCompletionRate)
+                .orderCountList(StringUtils.join(orderCountList,","))
+                .totalOrderCount(totalOrderCount)
+                .validOrderCount(validOrderCount)
+                .validOrderCountList(StringUtils.join(validOrderCountList,","))
+                .build();
+    }
+
+    /**
+     * 查询销量排名top10接口
+     *
+     * @param begin
+     * @param end
+     * @return
+     */
+    @Override
+    public SalesTop10ReportVO getTop10(LocalDate begin, LocalDate end) {
+        List<LocalDate> dateList = getDate(begin, end);
+
+        List<String> nameList = new ArrayList<>();
+        List<String> numberList = new ArrayList<>();
+
+        for (LocalDate date : dateList) {
+            LocalDateTime beginTime = LocalDateTime.of(date, LocalTime.MIN);
+            LocalDateTime endTime = LocalDateTime.of(date, LocalTime.MAX);
+
+            Map map = new HashMap();
+            map.put("begin", beginTime);
+            map.put("end", endTime);
+
+            List<String> names = orderMapper.getTop10Name(map);
+            List<String> nums = orderMapper.getTop10Num(map);
+        }
+
+        return null;
+
+    }
+
+    private List<LocalDate> getDate(LocalDate begin, LocalDate end) {
+        //当前集合用于存放从begin到end范围内的日期
+        List<LocalDate> dateList = new ArrayList<>();
+
+        //从begin开始每次加一天，直到begin和end相等
+        dateList.add(begin);
+        while (!begin.equals(end)) {
+            begin = begin.plusDays(1);
+            dateList.add(begin);
+        }
+
+        return dateList;
     }
 }
