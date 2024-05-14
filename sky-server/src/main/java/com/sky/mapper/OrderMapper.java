@@ -1,6 +1,7 @@
 package com.sky.mapper;
 
 import com.github.pagehelper.Page;
+import com.sky.dto.GoodsSalesDTO;
 import com.sky.dto.OrdersPageQueryDTO;
 import com.sky.entity.Orders;
 import com.sky.vo.OrderStatisticsVO;
@@ -97,8 +98,10 @@ public interface OrderMapper {
      */
     Integer getValidOrder(Map map);
 
-
-    List<String> getTop10Name(Map map);
-
-    List<String> getTop10Num(Map map);
+    /**
+     * 统计指定时间区间内销量前十
+     * @param map
+     * @return
+     */
+    List<GoodsSalesDTO> getTop10(Map map);
 }

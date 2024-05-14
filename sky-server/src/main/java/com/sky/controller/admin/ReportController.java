@@ -85,12 +85,12 @@ public class ReportController {
      * @param end
      * @return
      */
-/*    @GetMapping("/top10")
+    @GetMapping("/top10")
     @ApiOperation("查询销量排名top10接口")
     public Result<SalesTop10ReportVO> top10(
             @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate begin,
             @DateTimeFormat(pattern = "yyyy-MM-dd") LocalDate end) {
         log.info("查询销量排名top10接口,{},{}", begin, end);
         return Result.success(reportService.getTop10(begin, end));
-    }*/
+    }
 }

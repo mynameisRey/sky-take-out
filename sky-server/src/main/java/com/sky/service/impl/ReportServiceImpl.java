@@ -1,5 +1,6 @@
 package com.sky.service.impl;
 
+import com.sky.dto.GoodsSalesDTO;
 import com.sky.entity.Orders;
 import com.sky.mapper.OrderMapper;
 import com.sky.mapper.UserMapper;
@@ -20,6 +21,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 @Slf4j
@@ -150,17 +152,17 @@ public class ReportServiceImpl implements ReportService {
         totalOrderCount = orderCountList.stream().reduce(Integer::sum).get();
 
         Double orderCompletionRate = 0.0;
-        if (totalOrderCount != 0){
+        if (totalOrderCount != 0) {
             orderCompletionRate = validOrderCount.doubleValue() / totalOrderCount;
         }
 
         return OrderReportVO.builder()
                 .dateList(StringUtils.join(dateList, ","))
                 .orderCompletionRate(orderCompletionRate)
-                .orderCountList(StringUtils.join(orderCountList,","))
+                .orderCountList(StringUtils.join(orderCountList, ","))
                 .totalOrderCount(totalOrderCount)
                 .validOrderCount(validOrderCount)
-                .validOrderCountList(StringUtils.join(validOrderCountList,","))
+                .validOrderCountList(StringUtils.join(validOrderCountList, ","))
                 .build();
     }
 
@@ -173,38 +175,36 @@ public class ReportServiceImpl implements ReportService {
      */
     @Override
     public SalesTop10ReportVO getTop10(LocalDate begin, LocalDate end) {
-        List<LocalDate> dateList = getDate(begin, end);
 
-        List<String> nameList = new ArrayList<>();
-        List<String> numberList = new ArrayList<>();
+        LocalDateTime beginTime = LocalDateTime.of(begin, LocalTime.MIN);
+        LocalDateTime endTime = LocalDateTime.of(end, LocalTime.MAX);
 
-        for (LocalDate date : dateList) {
-            LocalDateTime beginTime = LocalDateTime.of(date, LocalTime.MIN);
-            LocalDateTime endTime = LocalDateTime.of(date, LocalTime.MAX);
+        Map map = new HashMap();
+        map.put("begin", beginTime);
+        map.put("end", endTime);
+        map.put("status", Orders.COMPLETED);
+        List<GoodsSalesDTO> salesTop10 = orderMapper.getTop10(map);
 
-            Map map = new HashMap();
-            map.put("begin", beginTime);
-            map.put("end", endTime);
+        //stream流从集合中获取名字和销量
+        List<String> nameList = salesTop10.stream().map(GoodsSalesDTO::getName).collect(Collectors.toList());
+        List<Integer> numberList = salesTop10.stream().map(GoodsSalesDTO::getNumber).collect(Collectors.toList());
 
-            List<String> names = orderMapper.getTop10Name(map);
-            List<String> nums = orderMapper.getTop10Num(map);
-        }
-
-        return null;
+        return SalesTop10ReportVO.builder()
+                .nameList(StringUtils.join(nameList,","))
+                .numberList(StringUtils.join(numberList,","))
+                .build();
 
     }
 
     private List<LocalDate> getDate(LocalDate begin, LocalDate end) {
         //当前集合用于存放从begin到end范围内的日期
         List<LocalDate> dateList = new ArrayList<>();
-
         //从begin开始每次加一天，直到begin和end相等
         dateList.add(begin);
         while (!begin.equals(end)) {
             begin = begin.plusDays(1);
             dateList.add(begin);
         }
-
         return dateList;
     }
 }
