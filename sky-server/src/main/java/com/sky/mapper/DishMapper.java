@@ -52,11 +52,11 @@ public interface DishMapper {
     /**
      * 根据分类id查询菜品
      *
-     * @param categoryId
+     * @param map
      * @return
      */
-    @Select("select * from dish where category_id = #{categoryId};")
-    List<Dish> getByCategoryId(Long categoryId);
+    //@Select("select * from dish where category_id = #{categoryId};")
+    List<Dish> getByCategoryId(Map map);
 
     /**
      * 菜品起售、停售
@@ -79,4 +79,8 @@ public interface DishMapper {
 
     @Select("select count(id) from dish where status = #{status}")
     Integer overviewDishes(Integer status);
+
+    @Select("select count(*) from setmeal_dish sd left join dish d on sd.dish_id = d.id " +
+            "where d.status = #{status} and sd.setmeal_id = #{setmealId}")
+    Integer countByStatus(Integer status, Long setmealId);
 }

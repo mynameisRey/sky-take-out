@@ -22,7 +22,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Consumer;
 
 @Service
@@ -110,7 +112,9 @@ public class DishServiceImpl implements DishService {
      */
     @Override
     public List<Dish> getByCategoryId(Long categoryId) {
-        List<Dish> dishList = dishMapper.getByCategoryId(categoryId);
+        Map map = new HashMap();
+        map.put("categoryId", categoryId);
+        List<Dish> dishList = dishMapper.getByCategoryId(map);
         return dishList;
     }
 
@@ -125,6 +129,15 @@ public class DishServiceImpl implements DishService {
         Dish dish = new Dish();
         dish.setStatus(status);
         dish.setId(id);
+
+        //如果菜品关联了起售中的套餐则不能停售
+        if (status == StatusConstant.DISABLE) {
+            //查询出该菜品在起售中套餐的数量
+            Integer count = setmealDishMapper.countByStatus(StatusConstant.ENABLE, id);
+            if (count > 0) {
+                throw new DeletionNotAllowedException(MessageConstant.DISH_BE_RELATED_BY_ONSETMEAL);
+            }
+        }
         dishMapper.update(dish);
     }
 
@@ -199,13 +212,15 @@ public class DishServiceImpl implements DishService {
     /**
      * 根据分类id查询菜品
      *
-     * @param dish
+     * @param dish @Override
      * @return
      */
-    @Override
     public List<DishVO> listWithFlavors(Dish dish) {
         //获取菜品数据
-        List<Dish> dishes = dishMapper.getByCategoryId(dish.getCategoryId());
+        Map map = new HashMap();
+        map.put("categoryId", dish.getCategoryId());
+        map.put("status", StatusConstant.ENABLE);
+        List<Dish> dishes = dishMapper.getByCategoryId(map);
 
         List<DishVO> dishVOS = new ArrayList<>();
 

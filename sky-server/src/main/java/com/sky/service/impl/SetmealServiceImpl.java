@@ -60,8 +60,9 @@ public class SetmealServiceImpl implements SetmealService {
     public void insert(SetmealDTO setmealDTO) {
         //插入套餐数据
         Setmeal setmeal = new Setmeal();
+        setmealDTO.setStatus(StatusConstant.DISABLE);
         BeanUtils.copyProperties(setmealDTO, setmeal);
-        setmeal.setStatus(StatusConstant.DISABLE);
+        //setmeal.setStatus(StatusConstant.DISABLE);
         setmealMapper.insert(setmeal);
 
         //获取insert语句生成的主键值id,赋值给setmeal_dish表中的setmeal_id
@@ -88,6 +89,14 @@ public class SetmealServiceImpl implements SetmealService {
         Setmeal setmeal = new Setmeal();
         setmeal.setStatus(status);
         setmeal.setId(id);
+
+        //如果套餐包含停售的菜品，不能起售
+        if (status == StatusConstant.ENABLE){
+            Integer count = dishMapper.countByStatus(StatusConstant.DISABLE,id);
+            if (count > 0) {
+                throw new DeletionNotAllowedException(MessageConstant.SETMEAL_ENABLE_FAILED);
+            }
+        }
 
         setmealMapper.update(setmeal);
     }
@@ -165,7 +174,7 @@ public class SetmealServiceImpl implements SetmealService {
      */
     @Override
     public List<Setmeal> list(Setmeal setmeal) {
-        List<Setmeal> setmeals = setmealMapper.getByCategory(setmeal.getCategoryId());
+        List<Setmeal> setmeals = setmealMapper.getByCategory(setmeal);
         return setmeals;
     }
 

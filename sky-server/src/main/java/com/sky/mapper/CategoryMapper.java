@@ -6,6 +6,7 @@ import com.sky.dto.CategoryPageQueryDTO;
 import com.sky.entity.Category;
 import com.sky.entity.Employee;
 import com.sky.enumeration.OperationType;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.annotations.Delete;
 import org.apache.ibatis.annotations.Insert;
 import org.apache.ibatis.annotations.Mapper;
@@ -56,4 +57,7 @@ public interface CategoryMapper {
     @AutoFill(value = OperationType.UPDATE)
     void update(Category category);
 
+    @Select("select count(*) from category c left join dish d on c.id = d.category_id " +
+            "where d.status = #{status} and d.category_id = #{categoryId}")
+    Integer countByStatus(Integer status, Long categoryId);
 }

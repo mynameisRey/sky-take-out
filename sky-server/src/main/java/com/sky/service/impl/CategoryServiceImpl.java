@@ -76,14 +76,14 @@ public class CategoryServiceImpl implements CategoryService {
     public void deleteById(Long id) {
         //查询当前分类是否关联了菜品，如果关联了就抛出业务异常
         Integer count = dishMapper.countByCategoryId(id);
-        if(count > 0){
+        if (count > 0) {
             //当前分类下有菜品，不能删除
             throw new DeletionNotAllowedException(MessageConstant.CATEGORY_BE_RELATED_BY_DISH);
         }
 
         //查询当前分类是否关联了套餐，如果关联了就抛出业务异常
         count = setmealMapper.countByCategoryId(id);
-        if(count > 0){
+        if (count > 0) {
             //当前分类下有菜品，不能删除
             throw new DeletionNotAllowedException(MessageConstant.CATEGORY_BE_RELATED_BY_SETMEAL);
         }
@@ -93,6 +93,7 @@ public class CategoryServiceImpl implements CategoryService {
 
     /**
      * 根据类型查询分类
+     *
      * @param type
      * @return
      */
@@ -104,6 +105,7 @@ public class CategoryServiceImpl implements CategoryService {
 
     /**
      * 修改分类
+     *
      * @param categoryDTO
      */
     @Override
@@ -117,15 +119,25 @@ public class CategoryServiceImpl implements CategoryService {
 
     /**
      * 启用、禁用分类
+     *
      * @param status
      */
     @Override
-    public void status(Integer status,Long id) {
+    public void status(Integer status, Long id) {
         Category category = new Category();
         category.setStatus(status);
         category.setId(id);
 //        category.setUpdateUser(BaseContext.getCurrentId());
 //        category.setUpdateTime(LocalDateTime.now());
+
+        //关联的的菜品中有起售的不能被禁用
+        if (status == StatusConstant.DISABLE) {
+            Integer count = categoryMapper.countByStatus(StatusConstant.ENABLE, id);
+            if (count > 0) {
+                throw new DeletionNotAllowedException(MessageConstant.CATEGORY_BE_RELATED_BY_ONDISH);
+            }
+        }
+
         categoryMapper.update(category);
     }
 

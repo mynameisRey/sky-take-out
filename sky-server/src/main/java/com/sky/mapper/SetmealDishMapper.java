@@ -57,4 +57,6 @@ public interface SetmealDishMapper {
      * @return
      */
     List<DishItemVO> getDishItemBySetmealId(Long setmealId);
+
+    Integer countByStatus(Integer status, Long dishId);
 }

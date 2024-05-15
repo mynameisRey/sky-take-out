@@ -29,4 +29,9 @@
         from setmeal_dish sd left join dish d on sd.dish_id = d.id where sd.setmeal_id = #{setmealId};
     </select>
 
+    <select id="countByStatus" resultType="java.lang.Integer">
+        select count(*) from setmeal s left join setmeal_dish sd on s.id = sd.setmeal_id
+        where s.status = #{status} and sd.dish_id = #{dishId}
+    </select>
+
 </mapper>

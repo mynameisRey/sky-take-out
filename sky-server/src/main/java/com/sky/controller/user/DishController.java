@@ -54,7 +54,7 @@ public class DishController {
 
         Dish dish = new Dish();
         dish.setCategoryId(categoryId);
-        dish.setStatus(StatusConstant.ENABLE);//查询起售菜品
+        //dish.setStatus(StatusConstant.ENABLE);
 
         //如果不存在，查询数据库，将查询到的数据存入缓存
         dishes = dishService.listWithFlavors(dish);

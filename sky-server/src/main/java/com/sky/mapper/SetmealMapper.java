@@ -61,11 +61,11 @@ public interface SetmealMapper {
 
     /**
      * 根据分类id查询套餐
-     * @param categoryId
+     * @param setmeal
      * @return
      */
-    @Select("select * from setmeal where category_id = #{categoryId} and status = 1;")
-    List<Setmeal> getByCategory(Long categoryId);
+    @Select("select * from setmeal where category_id = #{categoryId} and status = #{status};")
+    List<Setmeal> getByCategory(Setmeal setmeal);
 
     @Select("select count(id) from setmeal where status = #{status}")
     Integer overviewSetmeals(Integer status);

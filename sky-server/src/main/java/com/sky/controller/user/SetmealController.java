@@ -40,7 +40,7 @@ public class SetmealController {
         log.info("根据分类id查询套餐,{}",categoryId);
         Setmeal setmeal = new Setmeal();
         setmeal.setCategoryId(categoryId);
-        //setmeal.setStatus(StatusConstant.ENABLE);
+        setmeal.setStatus(StatusConstant.ENABLE);
         List<Setmeal> setmeals = setmealService.list(setmeal);
         return Result.success(setmeals);
     }
