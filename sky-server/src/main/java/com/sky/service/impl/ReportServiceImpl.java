@@ -135,11 +135,11 @@ public class ReportServiceImpl implements ReportService {
             map.put("end", endTime);
 
             //查询每天订单总数
-            Integer totalOrder = orderMapper.getTotalOrder(map);
+            Integer totalOrder = orderMapper.countByMap(map);
 
             //查询每天有效订单数
             map.put("status", Orders.COMPLETED);
-            Integer validOrder = orderMapper.getValidOrder(map);
+            Integer validOrder = orderMapper.countByMap(map);
             validOrderCount = validOrder + validOrderCount;
             //订单完成率
 

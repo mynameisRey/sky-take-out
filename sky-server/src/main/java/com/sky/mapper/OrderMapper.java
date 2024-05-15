@@ -89,14 +89,8 @@ public interface OrderMapper {
      * @param map
      * @return
      */
-    Integer getTotalOrder(Map map);
+    Integer countByMap(Map map);
 
-    /**
-     * 查询日期内的有效订单数
-     * @param map
-     * @return
-     */
-    Integer getValidOrder(Map map);
 
     /**
      * 统计指定时间区间内销量前十
@@ -104,4 +98,12 @@ public interface OrderMapper {
      * @return
      */
     List<GoodsSalesDTO> getTop10(Map map);
+
+    /**
+     * 营业额
+     * @param map
+     * @return
+     */
+    Double getTurnover(Map map);
+
 }

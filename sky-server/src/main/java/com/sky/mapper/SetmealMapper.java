@@ -67,4 +67,6 @@ public interface SetmealMapper {
     @Select("select * from setmeal where category_id = #{categoryId} and status = 1;")
     List<Setmeal> getByCategory(Long categoryId);
 
+    @Select("select count(id) from setmeal where status = #{status}")
+    Integer overviewSetmeals(Integer status);
 }
