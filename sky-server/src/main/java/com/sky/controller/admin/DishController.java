@@ -46,7 +46,7 @@ public class DishController {
         dishService.addDishWithFlavor(dishDTO);
         //清理缓存数据
         String key = "dish_" + dishDTO.getCategoryId();
-        cleanCache(key);
+        //cleanCache(key);
         return Result.success();
     }
 
@@ -106,7 +106,7 @@ public class DishController {
         dishService.status(status, id);
 
         //将所有的菜品缓存数据清理掉
-        cleanCache("dish_*");
+        //cleanCache("dish_*");
 
         return Result.success();
     }
@@ -122,11 +122,10 @@ public class DishController {
         log.info("修改菜品,{}",dishDTO);
         dishService.updateWithFlavor(dishDTO);
         //将所有的菜品缓存数据清理掉
-        cleanCache("dish_*");
+        //cleanCache("dish_*");
 
         return Result.success();
     }
-
 
     /**
      * 批量删除菜品
@@ -140,11 +139,12 @@ public class DishController {
         dishService.delete(ids);
 
         //将所有的菜品缓存数据清理掉
-        cleanCache("dish_*");
+        //cleanCache("dish_*");
 
         return Result.success();
     }
 
+    //AOP实现
     private void cleanCache(String patten){
         //将所有的菜品缓存数据清理掉
         Set keys = redisTemplate.keys(patten);

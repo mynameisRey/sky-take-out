@@ -180,4 +180,40 @@ public class EmployeeServiceImpl implements EmployeeService {
             employeeMapper.update(employee);
         }
     }
+
+    public enum TestEnum {
+        RED("red", 1),
+        GREEN("green", 2),
+        BLACK("black", 3);
+
+        private String color;
+        private int ori;
+
+        // 构造方法
+        private TestEnum(String color, int ori) {
+            this.color = color;
+            this.ori = ori;
+        }
+
+        // 主方法
+        public static void main(String[] args) {
+            TestEnum[] values = TestEnum.values();
+            for (TestEnum value : values) {
+                System.out.println(value + " ori: " + value.ordinal());
+            }
+
+            System.out.println("======================");
+
+            System.out.println(TestEnum.valueOf("RED"));
+            System.out.println("======================");
+            System.out.println(RED.compareTo(BLACK));
+            System.out.println(BLACK.compareTo(GREEN));
+            System.out.println(GREEN.toString());
+        }
+    }
+
 }
+
+
+
+

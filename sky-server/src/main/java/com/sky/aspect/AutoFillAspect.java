@@ -83,4 +83,29 @@ public class AutoFillAspect {
             }
         }
     }
+
+
+    public static class ReflectionExample {
+
+        public void myMethod(String message) {
+            System.out.println("Message: " + message);
+        }
+
+        public static void main(String[] args) throws Exception {
+            // 获取Class对象
+            Class<?> clazz = ReflectionExample.class;
+
+            // 获取指定方法名和参数类型的Method对象
+            Method method = clazz.getMethod("myMethod", String.class);
+
+            // 创建类的实例
+            Object instance = clazz.newInstance();
+
+            // 调用方法
+            method.invoke(instance, "Hello, Reflection!");
+        }
+    }
+
 }
+
+
